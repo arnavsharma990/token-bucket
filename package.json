@@ -1,0 +1,17 @@
+{
+  "name": "token-bucket",
+  "version": "0.1.0",
+  "description": "Token bucket rate limiting with pluggable stores",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
