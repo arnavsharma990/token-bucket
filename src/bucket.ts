@@ -15,7 +15,7 @@ export interface BucketState {
 /** Adds tokens for the time elapsed since the last update. */
 export function refill(state: BucketState, options: BucketOptions, now: number): BucketState {
   const elapsedSeconds = (now - state.updatedAt) / 1000;
-  const tokens = state.tokens + elapsedSeconds * options.refillPerSecond;
+  const tokens = Math.min(options.capacity, state.tokens + elapsedSeconds * options.refillPerSecond);
   return { tokens, updatedAt: now };
 }
 
