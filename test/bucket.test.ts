@@ -31,3 +31,10 @@ test("consume drains a full burst", () => {
   assert.equal(denied.result.remaining, 0);
 });
 
+test("reports retry-after when empty", () => {
+  const state: BucketState = { tokens: 0, updatedAt: 0 };
+  const { result } = consume(state, options, 0);
+  assert.equal(result.allowed, false);
+  assert.equal(result.retryAfterMs, 500); // one token at 2 tokens/s
+});
+
