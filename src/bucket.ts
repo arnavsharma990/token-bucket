@@ -19,3 +19,34 @@ export function refill(state: BucketState, options: BucketOptions, now: number):
   return { tokens, updatedAt: now };
 }
 
+/** Outcome of a single consume call. */
+export interface ConsumeResult {
+  allowed: boolean;
+  remaining: number;
+  retryAfterMs: number;
+}
+
+/**
+ * Tries to spend `cost` tokens. Returns the next state plus the outcome so
+ * callers can persist both atomically.
+ */
+export function consume(
+  state: BucketState,
+  options: BucketOptions,
+  now: number,
+  cost = 1,
+): { state: BucketState; result: ConsumeResult } {
+  const current = refill(state, options, now);
+  if (current.tokens >= cost) {
+    const remaining = current.tokens - cost;
+    return {
+      state: { ...current, tokens: remaining },
+      result: { allowed: true, remaining, retryAfterMs: 0 },
+    };
+  }
+  const retryAfterMs = Math.ceil(((cost - current.tokens) / options.refillPerSecond) * 1000);
+  return {
+    state: current,
+    result: { allowed: false, remaining: current.tokens, retryAfterMs },
+  };
+}
