@@ -12,3 +12,9 @@ test("refill adds tokens for elapsed time", () => {
   assert.equal(next.updatedAt, 1000);
 });
 
+test("refill clamps at capacity", () => {
+  const state: BucketState = { tokens: 4, updatedAt: 0 };
+  const next = refill(state, options, 10_000);
+  assert.equal(next.tokens, 5);
+});
+
