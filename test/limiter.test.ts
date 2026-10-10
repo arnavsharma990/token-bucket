@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { MemoryStore } from "../src/store.ts";
+
+test("memory store round-trips state", async () => {
+  const store = new MemoryStore();
+  assert.equal(await store.get("a"), undefined);
+
+  await store.set("a", { tokens: 1, updatedAt: 2 });
+  assert.deepEqual(await store.get("a"), { tokens: 1, updatedAt: 2 });
+
+  const result = await store.update("a", (state) => ({
+    state: { tokens: (state?.tokens ?? 0) + 1, updatedAt: 3 },
+    result: "ok",
+  }));
+  assert.equal(result, "ok");
+  assert.deepEqual(await store.get("a"), { tokens: 2, updatedAt: 3 });
+
+  store.clear();
+  assert.equal(await store.get("a"), undefined);
+});
+
