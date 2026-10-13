@@ -30,3 +30,11 @@ test("limiter consumes through the store", async () => {
   assert.equal((await limiter.consume("k", 0)).allowed, false);
 });
 
+test("keys are isolated", async () => {
+  const limiter = new RateLimiter(new MemoryStore(), { capacity: 1, refillPerSecond: 1 });
+
+  assert.equal((await limiter.consume("a", 0)).allowed, true);
+  assert.equal((await limiter.consume("a", 0)).allowed, false);
+  assert.equal((await limiter.consume("b", 0)).allowed, true);
+});
+
