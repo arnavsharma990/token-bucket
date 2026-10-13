@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+import { RateLimiter } from "../src/limiter.ts";
 import { MemoryStore } from "../src/store.ts";
 
 test("memory store round-trips state", async () => {
@@ -19,5 +20,13 @@ test("memory store round-trips state", async () => {
 
   store.clear();
   assert.equal(await store.get("a"), undefined);
+});
+
+test("limiter consumes through the store", async () => {
+  const limiter = new RateLimiter(new MemoryStore(), { capacity: 2, refillPerSecond: 1 });
+
+  assert.equal((await limiter.consume("k", 0)).allowed, true);
+  assert.equal((await limiter.consume("k", 0)).allowed, true);
+  assert.equal((await limiter.consume("k", 0)).allowed, false);
 });
 
