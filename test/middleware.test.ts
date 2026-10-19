@@ -48,3 +48,14 @@ test("middleware calls next when allowed", async () => {
   assert.equal(res.statusCode, 200);
 });
 
+test("middleware responds 429 when exhausted", async () => {
+  const middleware = rateLimit(makeLimiter(1, 1));
+  await middleware({ ip: "1.2.3.4" }, fakeResponse(), () => {});
+
+  const res = fakeResponse();
+  await middleware({ ip: "1.2.3.4" }, res, () => {});
+
+  assert.equal(res.statusCode, 429);
+  assert.deepEqual(res.body, { error: "rate limit exceeded" });
+});
+
