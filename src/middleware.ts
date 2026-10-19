@@ -19,6 +19,7 @@ export function rateLimit(limiter: RateLimiter) {
     const result = await limiter.consume(key);
 
     if (!result.allowed) {
+      res.setHeader("Retry-After", String(Math.ceil(result.retryAfterMs / 1000)));
       res.status(429).json({ error: "rate limit exceeded" });
       return;
     }
