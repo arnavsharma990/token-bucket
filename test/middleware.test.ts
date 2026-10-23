@@ -69,3 +69,11 @@ test("sets Retry-After on rejection", async () => {
   assert.equal(res.headers["Retry-After"], "1");
 });
 
+test("sets remaining header", async () => {
+  const middleware = rateLimit(makeLimiter(2, 1));
+  const res = fakeResponse();
+
+  await middleware({ ip: "5.6.7.8" }, res, () => {});
+
+  assert.equal(res.headers["X-RateLimit-Remaining"], "1");
+});
