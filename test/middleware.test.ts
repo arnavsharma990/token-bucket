@@ -59,3 +59,13 @@ test("middleware responds 429 when exhausted", async () => {
   assert.deepEqual(res.body, { error: "rate limit exceeded" });
 });
 
+test("sets Retry-After on rejection", async () => {
+  const middleware = rateLimit(makeLimiter(1, 1));
+  await middleware({ ip: "1.2.3.4" }, fakeResponse(), () => {});
+
+  const res = fakeResponse();
+  await middleware({ ip: "1.2.3.4" }, res, () => {});
+
+  assert.equal(res.headers["Retry-After"], "1");
+});
+
