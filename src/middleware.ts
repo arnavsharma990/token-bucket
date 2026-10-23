@@ -17,6 +17,7 @@ export function rateLimit(limiter: RateLimiter) {
   return async (req: RequestLike, res: ResponseLike, next: Next): Promise<void> => {
     const key = req.ip ?? req.socket?.remoteAddress ?? "anonymous";
     const result = await limiter.consume(key);
+    res.setHeader("X-RateLimit-Remaining", String(Math.floor(result.remaining)));
 
     if (!result.allowed) {
       res.setHeader("Retry-After", String(Math.ceil(result.retryAfterMs / 1000)));
