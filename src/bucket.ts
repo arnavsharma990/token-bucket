@@ -14,9 +14,9 @@ export interface BucketState {
 
 /** Adds tokens for the time elapsed since the last update. */
 export function refill(state: BucketState, options: BucketOptions, now: number): BucketState {
-  const elapsedSeconds = (now - state.updatedAt) / 1000;
+  const elapsedSeconds = Math.max(0, now - state.updatedAt) / 1000;
   const tokens = Math.min(options.capacity, state.tokens + elapsedSeconds * options.refillPerSecond);
-  return { tokens, updatedAt: now };
+  return { tokens, updatedAt: Math.max(now, state.updatedAt) };
 }
 
 /** Outcome of a single consume call. */
@@ -44,7 +44,10 @@ export function consume(
       result: { allowed: true, remaining, retryAfterMs: 0 },
     };
   }
-  const retryAfterMs = Math.ceil(((cost - current.tokens) / options.refillPerSecond) * 1000);
+  const retryAfterMs =
+    options.refillPerSecond > 0
+      ? Math.ceil(((cost - current.tokens) / options.refillPerSecond) * 1000)
+      : Number.POSITIVE_INFINITY;
   return {
     state: current,
     result: { allowed: false, remaining: current.tokens, retryAfterMs },
