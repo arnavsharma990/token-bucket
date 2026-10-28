@@ -38,3 +38,9 @@ test("reports retry-after when empty", () => {
   assert.equal(result.retryAfterMs, 500); // one token at 2 tokens/s
 });
 
+test("ignores a clock that went backwards", () => {
+  const state: BucketState = { tokens: 1, updatedAt: 5000 };
+  const next = refill(state, options, 1000);
+  assert.equal(next.tokens, 1);
+  assert.equal(next.updatedAt, 5000);
+});
