@@ -23,3 +23,19 @@ const middleware = rateLimit(limiter);
 npm test
 ```
 
+## Algorithm
+
+Each key owns a bucket of `capacity` tokens that refills at `refillPerSecond`.
+A request costs one token (configurable via `cost`):
+
+- enough tokens: the request is allowed and the tokens are deducted
+- otherwise: the request is rejected with `retryAfterMs` until the next token
+
+State transitions go through `BucketStore.update`, so a store backed by a
+shared database can implement the mutation atomically (transaction or Lua
+script) and the limiter stays correct across processes.
+
+## Headers
+
+- `X-RateLimit-Remaining` - tokens left after the request
+- `Retry-After` - seconds until the next token, only on 429 responses
