@@ -38,3 +38,11 @@ test("keys are isolated", async () => {
   assert.equal((await limiter.consume("b", 0)).allowed, true);
 });
 
+test("index re-exports the public api", async () => {
+  const api = await import("../src/index.ts");
+  assert.equal(typeof api.consume, "function");
+  assert.equal(typeof api.MemoryStore, "function");
+  assert.equal(typeof api.RateLimiter, "function");
+  assert.equal(typeof api.rateLimit, "function");
+});
+
