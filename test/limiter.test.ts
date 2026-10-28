@@ -46,3 +46,12 @@ test("index re-exports the public api", async () => {
   assert.equal(typeof api.rateLimit, "function");
 });
 
+test("concurrent consumes never overspend", async () => {
+  const limiter = new RateLimiter(new MemoryStore(), { capacity: 5, refillPerSecond: 1 });
+
+  const results = await Promise.all(
+    Array.from({ length: 10 }, () => limiter.consume("shared", 0)),
+  );
+
+  assert.equal(results.filter((result) => result.allowed).length, 5);
+});
