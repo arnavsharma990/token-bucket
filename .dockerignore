@@ -1,0 +1,8 @@
+.git
+.github
+bin
+docs/images
+coverage.out
+*.test
+Dockerfile
+.dockerignore
