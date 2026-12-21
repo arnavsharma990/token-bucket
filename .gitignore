@@ -1,3 +1,6 @@
-node_modules/
+bin/
+*.test
+coverage.out
+.DS_Store
 dist/
-coverage/
+node_modules/
